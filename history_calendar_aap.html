@@ -1,0 +1,53 @@
+<!DOCTYPE html><html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History Calendar Working Version</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Poppins,sans-serif;background:#0f2027;color:#fff}
+header{text-align:center;padding:15px;font-weight:600;background:#203a43}
+.container{padding:10px;max-width:900px;margin:auto}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:15px}
+.day{padding:10px;background:#2c5364;border-radius:6px;text-align:center;cursor:pointer}
+.day:hover{background:#ff9800;color:#000}
+select,button{padding:8px 12px;margin:5px;border-radius:20px;border:none}
+button{background:#ff9800;font-weight:600;cursor:pointer}
+.card{background:#203a43;padding:10px;border-radius:8px;margin-bottom:8px}
+.card img{width:60px;border-radius:50%;display:block;margin-bottom:5px}
+.section-title{margin-top:15px;font-weight:600;color:#ffcc00}
+.note{font-size:12px;opacity:0.7;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>📅 History Calendar (Stable Version)</header>
+<div class="container">
+<p class="note">⚠ IMPORTANT: Is app ko direct file se open na kare. Isko online host kare (Netlify/GitHub Pages) warna API block ho jayegi.</p>
+<select id="month"></select>
+<select id="year"></select>
+<button onclick="generateCalendar()">Load</button>
+<div class="calendar" id="calendar"></div>
+<div id="events"></div>
+</div>
+<script>
+const monthEl=document.getElementById('month');
+const yearEl=document.getElementById('year');
+for(let m=0;m<12;m++){
+monthEl.innerHTML+=`<option value="${m+1}">${new Date(0,m).toLocaleString('default',{month:'long'})}</option>`}
+let currentYear=new Date().getFullYear();
+for(let y=currentYear;y>=1950;y--){yearEl.innerHTML+=`<option value="${y}">${y}</option>`}
+monthEl.value=new Date().getMonth()+1;
+yearEl.value=currentYear;function generateCalendar(){ let month=parseInt(monthEl.value); let year=parseInt(yearEl.value); let firstDay=new Date(year,month-1,1).getDay(); let days=new Date(year,month,0).getDate(); let cal=document.getElementById('calendar'); cal.innerHTML=''; for(let i=0;i<firstDay;i++)cal.innerHTML+='<div></div>'; for(let d=1;d<=days;d++){ cal.innerHTML+=<div class='day' onclick="getData(${month},${d})">${d}</div>} }
+
+async function getData(month,day){ let div=document.getElementById('events'); div.innerHTML='Loading...'; let html=''; try{ let events=await fetch(https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${month}/${day}); let eData=await events.json(); html+="<div class='section-title'>🌍 Events</div>"; eData.events.slice(0,5).forEach(e=>{ html+=<div class='card'><b>${e.year}</b> - ${e.text}</div>});
+
+let births=await fetch(https://en.wikipedia.org/api/rest_v1/feed/onthisday/births/${month}/${day}); let bData=await births.json(); html+="<div class='section-title'>🎂 Famous Birthdays</div>"; bData.births.slice(0,5).forEach(e=>{ let img=e.pages&&e.pages[0]&&e.pages[0].thumbnail?e.pages[0].thumbnail.source:''; html+=<div class='card'>${img?<img src='${img}'>:''}<b>${e.year}</b> - ${e.text}</div>});
+
+let deaths=await fetch(https://en.wikipedia.org/api/rest_v1/feed/onthisday/deaths/${month}/${day}); let dData=await deaths.json(); html+="<div class='section-title'>🕊 Famous Deaths</div>"; dData.deaths.slice(0,5).forEach(e=>{ let img=e.pages&&e.pages[0]&&e.pages[0].thumbnail?e.pages[0].thumbnail.source:''; html+=<div class='card'>${img?<img src='${img}'>:''}<b>${e.year}</b> - ${e.text}</div>});
+
+}catch(err){html='❌ Data load nahi ho pa raha. Internet check kare ya app ko host kare.'} div.innerHTML=html; }
+
+generateCalendar(); </script>
+
+</body>
+</html>
